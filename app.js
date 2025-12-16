@@ -1,7 +1,12 @@
 const express=require('express');
 const app=express();
+const mongoose = require('mongoose');
 
+const mongoConnstr = `mongodb+srv://xeno:12121212@@ecomm.vjrpf1n.mongodb.net/?appName=Ecomm`;
 
+mongoose.connect(mongoConnstr).then(()=>{
+    console.log('Conneced to Mongo')
+});
 
 const productsRoutes = require('./api/v1/routes/products');
 const ordersRoutes = require('./api/v1/routes/orders');
