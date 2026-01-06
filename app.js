@@ -16,23 +16,24 @@ var connection = mysql.createConnection({
     database: mySQLDBname
 });
 
-connection.connect((err) => {
-    if (err == null)
-        console.log('Good MySQL Connection');
-    else
-        console.log(err);
-});
-let sql = "select * from t_products";
-connection.promise().query(sql).then((results, fields) => {
-    console.log(results[0]);
-});
+// connection.connect((err) => {
+//     if (err == null)
+//         console.log('Good MySQL Connection');
+//     else
+//         console.log(err);
+// });
+// let sql = "select * from t_products";
+// connection.promise().query(sql).then((results, fields) => {
+//     console.log(results[0]);
+// });
 
 connection.end();
+
+
 
 app.use(morgan('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
 
 const productsRoutes = require('./api/v1/routes/products');
 const ordersRoutes = require('./api/v1/routes/orders');

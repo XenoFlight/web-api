@@ -1,55 +1,56 @@
-const productModel = require('../modules/products');
+const connection = require('../../../db');
 
-module.exports = {
+let obj = {
+    getAllProducts: (req, res) => {
+        let sql = "SELECT * FROM t_products";
+        connection.promise().query(sql)
+            .then(([results]) => res.status(200).json(results))
+            .catch(err => res.status(500).json({ error: "Database error", details: err }));
+    },
 
-    getAll: (req, res) => {
-        try {
-            productModel.find().then((products) => {
-                return res.status(200).json(products);
-            });
-        }
-        catch {
-            return res.status(500).json({ msg: "500 server error" });
-        }
+    getById: (req, res) => {
+        let pid = req.params.pid; 
+        let sql = "SELECT * FROM t_products WHERE pid = ?";
+        connection.promise().query(sql, [pid])
+            .then(([results]) => {
+                if (results.length === 0) return res.status(404).json({ msg: "Not Found" });
+                return res.status(200).json(results[0]);
+            })
+            .catch(err => res.status(500).json(err));
     },
-    getByID: (req, res) => {
-        try {
-            productModel.find({ pid: req.params.id }).then((products) => {
-                return res.status(200).json(products)
-            });
-        }
-        catch {
-            return res.status(500).json({ msg: "500 server error" });
-        }
+
+    updateById: (req, res) => {
+        let pid = req.params.pid;
+        let { name, price } = req.body;
+        let sql = "UPDATE t_products SET name = ?, price = ? WHERE pid = ?";
+        connection.promise().query(sql, [name, price, pid])
+            .then(([results]) => res.status(200).json({ msg: "Updated successfully", affected: results.affectedRows }))
+            .catch(err => res.status(500).json(err));
     },
-    updateById:(req,res) => {
-        try{
-            productModel.updateOne({pid:req.params.id},req.body).then((data) =>{
-                return res.status(200).json(data);
+
+    postNew: (req, res) => {  
+    let { pname, price, pdesc, picname } = req.body; 
+    let sql = "INSERT INTO t_products (pname, price, pdesc, picname) VALUES (?, ?, ?, ?)";
+    connection.promise().query(sql, [pname, price, pdesc, picname])
+        .then(([results]) => {
+            return res.status(201).json({ 
+                msg: "Created successfully", 
+                pid: results.insertId 
             });
-        }
-        catch{
-            return res.status(500).json({msg : "500 server error"});
-        }
-    },
-    postNew: (req, res) => {
-        try{
-            productModel.insertMany(req.body).then((data)=>{
-                return res.status(200).json(data)
-            });
-        }
-        catch{
-            return res.status(500).json({msg : "500 server error"});
-        }
-    },
-    deleteById:(req,res) => {
-        try{
-            productModel.deleteOne({pid:req.params.id},req.body).then((data) =>{
-                return res.status(200).json(data);
-            });
-        }
-        catch{
-            return res.status(500).json({msg : "500 server error"});
-        }
-    },
-}
+        })
+        .catch(err => {
+            console.error(err);
+            return res.status(500).json(err);
+        });
+},
+
+    deleteById: (req, res) => {
+        let pid = req.params.pid;
+        let sql = "DELETE FROM t_products WHERE pid = ?";
+        connection.promise().query(sql, [pid])
+            .then(() => res.status(200).json({ msg: "Deleted successfully" }))
+            .catch(err => res.status(500).json(err));
+    }
+};
+
+module.exports = obj;
