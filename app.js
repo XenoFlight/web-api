@@ -2,15 +2,49 @@ const express = require('express');
 const morgan = require('morgan');
 const app = express();
 const mongoose = require('mongoose');
-const mongoUser = process.env.MONGO_USER;
-const mongoPass = process.env.MONGO_PASS;
-const mongoServer = process.env.MONGO_SERVER;
+// const mongoUser = process.env.MONGO_USER;
+// const mongoPass = process.env.MONGO_PASS;
+// const mongoServer = process.env.MONGO_SERVER;
 
-const mongoConnstr = `mongodb+srv://${mongoUser}:${mongoPass}@${mongoServer}/?appName=Ecomm`;
+const mysqlUser = process.env.MYSQL_USER
+const mysqlPass = process.env.MYSQL_PASS
 
-mongoose.connect(mongoConnstr).then(()=>{
-    console.log('Conneced to Mongo')
+// const mongoConnstr = `mongodb+srv://${mongoUser}:${mongoPass}@${mongoServer}/?appName=Ecomm`;
+
+// mongoose.connect(mongoConnstr).then(()=>{
+//     console.log('Conneced to Mongo')
+// });
+
+
+var mysql      = require('mysql2');
+var connection = mysql.createConnection({
+  host     : 'localhost',
+  user     : mysqlUser,
+  password : mysqlPass,
+  database : 'ecommdb'
 });
+ 
+connection.connect();
+ 
+connection.query('SELECT 1 + 1 AS solution', function (error, results, fields) {
+  if (error) throw error;
+  console.log('The solution is: ', results[0].solution);
+});
+ 
+connection.end();
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 app.use(morgan('dev'));
